@@ -1,4 +1,4 @@
-(Topics: CTE + LEFT JOIN + Conditional Aggregation + RANK() + LAG())
+/* (Topics: CTE + LEFT JOIN + Conditional Aggregation + RANK() + LAG())
 1. Business scenario
 You are working as a Data Analyst for an insurance company. Management wants to compare monthly branch performance and identify which branches are performing best.
 
@@ -51,7 +51,7 @@ branch_rank	Branch ranking within that month
 8. Use at least two CTEs.
 9. Sort by month and branch rank.
 
-*code
+*/
 
 WITH months_cte AS (
     SELECT CAST('2026-01-01' AS DATE) AS sales_month
