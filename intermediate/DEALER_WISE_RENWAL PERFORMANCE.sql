@@ -1,4 +1,4 @@
-/*##Question 1 – Dealer-wise Renewal Performance
+/*Question 1 – Dealer-wise Renewal Performance
 1. Business scenario
 You are working as a Data Analyst at an insurance company.
 Your manager wants to analyse the renewal performance of different dealers for January 2026.
@@ -57,8 +57,8 @@ Important conditions
 - Do not count February policies.
 - Avoid NULL values in your calculated output.
 - Sort the result by renewal percentage in descending order.
+Sqlcode */
 
-##Sqlcode */
 WITH renewal_cte AS
 (
     SELECT
