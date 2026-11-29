@@ -50,4 +50,97 @@ branch_rank	Branch ranking within that month
 7. Use LAG() to retrieve the previous month's premium for the same branch.
 8. Use at least two CTEs.
 9. Sort by month and branch rank.
-Important: For LAG(), partition by branch so each branch is compared with its own previous month's performance.
+
+*code
+
+WITH months_cte AS (
+    SELECT CAST('2026-01-01' AS DATE) AS sales_month
+    UNION ALL
+    SELECT CAST('2026-02-01' AS DATE)
+    UNION ALL
+    SELECT CAST('2026-03-01' AS DATE)
+),
+
+branch_months AS (
+    SELECT
+        b.branch_id,
+        b.branch_name,
+        m.sales_month
+    FROM Branches b
+    CROSS JOIN months_cte m
+),
+
+monthly_cte AS (
+    SELECT
+        bm.branch_id,
+        bm.branch_name,
+        bm.sales_month,
+
+        COUNT(
+            CASE
+                WHEN p.policy_status = 'Completed'
+                THEN p.policy_id
+            END
+        ) AS total_policies,
+
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN p.policy_status = 'Completed'
+                    THEN p.premium
+                    ELSE 0
+                END
+            ), 0
+        ) AS total_premium
+
+    FROM branch_months bm
+
+    LEFT JOIN Policies p
+        ON bm.branch_id = p.branch_id
+        AND p.policy_date >= bm.sales_month
+        AND p.policy_date < DATEADD(
+            MONTH, 1, bm.sales_month
+        )
+
+    GROUP BY
+        bm.branch_id,
+        bm.branch_name,
+        bm.sales_month
+),
+
+ranking_analysis AS (
+    SELECT
+        branch_id,
+        branch_name,
+        sales_month,
+        total_policies,
+        total_premium,
+
+        RANK() OVER(
+            PARTITION BY sales_month
+            ORDER BY total_premium DESC
+        ) AS branch_rank,
+
+        LAG(total_premium) OVER(
+            PARTITION BY branch_id
+            ORDER BY sales_month
+        ) AS previous_month_premium
+
+    FROM monthly_cte
+)
+
+SELECT
+    branch_name,
+    sales_month,
+    total_policies,
+    total_premium,
+    previous_month_premium,
+
+    total_premium - previous_month_premium
+        AS revenue_difference,
+
+    branch_rank
+
+FROM ranking_analysis
+
+ORDER BY sales_month, branch_rank, branch_name;
