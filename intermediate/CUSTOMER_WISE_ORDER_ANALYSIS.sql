@@ -1,4 +1,4 @@
-Question 3 – Customer-wise Order Analysis
+/*Question 3 – Customer-wise Order Analysis
 1. Business scenario
 You are working as a Data Analyst for an e-commerce company.
 Your manager wants a report showing customer-wise completed orders for March 2026.
@@ -33,7 +33,7 @@ Conditions:
 - Replace NULL values with zero.
 - Sort by total revenue in descending order.
 
-
+*/
 WITH customer_cte AS
 (
     SELECT
